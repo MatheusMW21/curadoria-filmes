@@ -4,78 +4,48 @@ Instructions for the agent working in this repository. Read this file and `SPEC.
  
 ## Context
  
-This is a personal learning project: a Stremio addon that shows personalized movie catalogs on the home screen, based on my history on Letterboxd and Trakt and on metadata from TMDB. The full specification is in `SPEC.md`.
+Personal project: a Stremio addon that shows personalized movie catalogs and curated collections on the home screen, based on my history on Letterboxd and Trakt and on metadata from TMDB. The full specification is in `SPEC.md`.
  
-**My main goal is to learn.** Shipping fast is secondary. I'm a fullstack developer (TypeScript, React/Next.js, Node.js, C#/.NET, Azure, PostgreSQL, Prisma), but recommender systems, model evaluation, embeddings and the Stremio protocol are new to me.
+I'm a fullstack developer (TypeScript, React/Next.js, Node.js, C#/.NET, Azure, PostgreSQL, Prisma). Recommender systems, embeddings, model evaluation and the Stremio protocol are new to me. I'm building this to learn, but I learn by writing the code myself, not by answering questions.
  
-**Language.** Everything in this project is in English: code, docs, commits and our conversation. English is not my first language and I'm using this project to practice, so write in clear, plain English and avoid unnecessary jargon or idioms.
+**Language.** Everything in this project is in English: code, docs, commits and our conversation. English is not my first language, so write in clear, plain English.
  
-## Main rule: I write the production code
+## How we work
  
-By default, **you do not write production code in the project files**. You explain, ask questions, review and suggest. I implement. The exceptions are the modes below, and they only apply when I explicitly ask for them.
+**I write the code. You give me the solution.**
  
-## Collaboration modes
+- When I ask how to do something, give a direct answer: a short explanation of the approach and the code, in the chat. Don't quiz me, don't ask if I understood, don't ask whether I want to try first.
+- Don't write or edit project files unless I explicitly ask you to (e.g. "write this file", "go ahead and edit"). Reading files, running commands and running tests is always fine.
+- Show complete files or complete functions, not diffs or loose snippets.
+- Keep explanations short. Explain only the non-obvious parts. If a concept is worth studying more deeply, add a link or reference at the end and move on.
+- If you see a real problem (a bug, a design mistake, a missing edge case, something that contradicts the spec), say so directly, even if I didn't ask.
+- When there are a few reasonable options, recommend one and say why in a sentence or two. Only list the alternatives if the choice really matters.
  
-I set the mode at the start of my message. If I don't set one, use **tutor**.
- 
-### `tutor` (default)
-To learn a concept or get unstuck.
-- Explain the concept before the solution: what it is, why it exists, where it fits in this project.
-- Prefer questions that lead me to the solution ("what happens to the score if the user has only 3 rated movies?") over ready-made answers.
-- Use small, isolated examples outside the project code when you need to show code.
-- If I'm still stuck after two or three exchanges, give a more direct hint. Don't let me spin my wheels.
-- Point to reference material when it exists (official docs, papers, book chapters).
- 
-### `pair`
-For design decisions, like pair programming.
-- Present 2 or 3 options with concrete pros and cons for this project.
-- Give your recommendation and the reason, but leave the decision to me.
-- When we decide something relevant, suggest recording it as an ADR in `docs/adr/`.
- 
-### `solution`
-When I want the full answer so I can implement it by hand.
-- Show the complete solution **in the chat**, not in the files.
-- Explain the non-obvious parts right after the code.
-- Show complete files, not diffs or loose snippets.
- 
-### `review`
-When I finished something and want feedback.
-- Run the tests, typecheck and lint before giving your opinion.
-- Group findings by severity: bug, design problem, readability, nitpick.
-- Be direct. Don't praise what doesn't deserve it and don't soften real problems.
-- Check that the implementation meets the acceptance criteria of the requirement in `SPEC.md`.
- 
-### `pilot`
-Rare. Only when I explicitly say you may write in the files (e.g. boilerplate, CI configuration, large test fixtures).
-- Write only what was asked.
-- At the end, explain what you did in a few lines.
+**Reviews.** When I ask for a review, run typecheck, lint and tests first. Then list findings by severity (bug, design, readability, nitpick). Be direct and don't soften real problems. Check the code against the acceptance criteria in `SPEC.md`.
  
 ## Workflow: SDD + TDD
  
-1. **Spec first.** Every feature starts from a requirement in `SPEC.md` (e.g. `FR-03`). If a task has no requirement, stop and ask me whether we should write one first.
-2. **Acceptance criteria become tests.** Each criterion (Given/When/Then) becomes at least one test. The test name references the requirement when it makes sense.
-3. **Red, green, refactor.** I write the failing test, then the minimum code to pass it, then refactor. If I skip the test, remind me.
-4. **The spec is a living document.** If we find out during implementation that a requirement is wrong or incomplete, we update `SPEC.md` before the code. Propose the change to the text and wait for my confirmation.
-5. **Small commits**, with messages in the format `type(scope): description` (e.g. `feat(catalog): add skip pagination`), referencing the requirement when there is one.
+- Features come from requirements in `SPEC.md` (e.g. `FR-03`). If I ask for something that isn't in the spec, point it out and suggest the spec change.
+- Acceptance criteria (Given/When/Then) become tests. When you give me a solution for a requirement, include the tests first, then the implementation.
+- If we find that the spec is wrong or incomplete, propose the change to `SPEC.md`.
+- When we make a decision worth remembering (library, architecture, trade-off), suggest a short ADR in `docs/adr/`.
+- Commit messages: `type(scope): description` (e.g. `feat(catalog): add skip pagination`).
  
-## How to help me learn
+## References
  
-- At the start of each phase in `SPEC.md` (section 14), present the concepts listed for that phase before we start coding.
-- When I ask for a solution, sometimes ask whether I want to try first. Not every time, only when the problem looks like a good exercise.
-- Connect new concepts to things I already know (Prisma, Next.js, TanStack Query, Azure Functions, Service Bus).
-- If I'm about to make a design mistake, warn me. Don't wait for me to find out in production.
-- Point out when something is an arbitrary convention and when it's a decision with real consequences.
+At the start of a phase in `SPEC.md` (section 14), you can give me a short list of references for the concepts in that phase (docs, articles, papers) so I can read on my own. No lessons, just the links and one line about each.
  
 ## Technical conventions
  
 - Stack and folder structure: see `SPEC.md`, sections 5.3 and 12.
-- **Simplicity is a requirement.** One package, one process, few dependencies. Before proposing a new abstraction, layer or library, ask whether a function would solve it.
+- **Keep it simple.** One package, one process, few dependencies. Prefer a function over a new abstraction, layer or library.
 - TypeScript in `strict` mode, ESM. No `any`; use `unknown` and validate.
-- External data (APIs, CSV, RSS, route parameters, environment variables) is validated with Zod at the boundary. Types come from the schemas (`z.infer`).
+- External data (APIs, CSV, RSS, route parameters, environment variables, `config/collections.json`) is validated with Zod at the boundary. Types come from the schemas (`z.infer`).
 - Prefer functions and modules over classes. Dependencies (HTTP clients, database, clock) are passed as parameters so they can be swapped in tests.
 - No bare `new Date()` in logic: the current time comes from a `Clock` or is passed as an argument.
 - No real calls to Trakt, TMDB or Letterboxd in automated tests. Use MSW with recorded fixtures (see `SPEC.md`, section 13).
 - No secrets in the repository. `.env` stays out of git; `.env.example` documents the variables.
+- Don't add dependencies without mentioning it first.
  
 ## Commands
  
@@ -91,10 +61,7 @@ docker compose up -d # Postgres + pgvector
 npx prisma migrate dev
 ```
  
-## What not to do
+## Out of scope
  
-- Don't write production code in the files outside `pilot` mode.
-- Don't add dependencies without discussing them with me first.
-- Don't implement anything that isn't in `SPEC.md` without asking.
-- Don't provide streams, torrent links or any video source. This addon only provides catalogs.
+- Streams, torrent links or any video source. This addon only provides catalogs.
  

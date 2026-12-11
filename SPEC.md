@@ -100,7 +100,7 @@ A single Node.js process with two roles: serving the addon and running scheduled
  
 | Layer | Choice | Reason |
 | --- | --- | --- |
-| Runtime | Node.js 22 LTS, TypeScript in `strict` mode, ESM | One language for everything; the Stremio ecosystem is JavaScript. |
+| Runtime | Node.js 24 LTS, TypeScript in `strict` mode, ESM | One language for everything; the Stremio ecosystem is JavaScript. |
 | HTTP | Hono (with `@hono/node-server`) | Small, typed, simple API. The Stremio protocol is just JSON over HTTP, so we implement it by hand instead of using `stremio-addon-sdk`: easier to test, and it teaches the protocol. |
 | Validation | Zod | Validate external data and derive types from it. |
 | Database | PostgreSQL 16 + pgvector (Docker) | Relational for the domain, vector for the embeddings phase, in one place. |
