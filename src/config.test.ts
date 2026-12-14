@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { parseConfig } from "./config.js";
+
+const validEnv = {
+  DATABASE_URL: "postgresql://curador:curador@localhost:5432/curador",
+  PORT: "8080",
+};
+
+describe("config", () => {
+  it("returns a typed config for valid variables", () => {
+    expect(parseConfig(validEnv)).toEqual({
+      DATABASE_URL: "postgresql://curador:curador@localhost:5432/curador",
+      PORT: 8080,
+    });
+  });
+
+  it("uses port 3000 when PORT is not set", () => {
+    const config = parseConfig({
+      DATABASE_URL: "postgresql://curador:curador@localhost:5432/curador",
+    });
+
+    expect(config.PORT).toBe(3000);
+  });
+
+  it("fails and names the variable when DATABASE_URL is missing", () => {
+    expect(() => parseConfig({ PORT: "8080" })).toThrow(/DATABASE_URL/);
+  });
+
+  it("fails and names the variable when PORT is not a number", () => {
+    expect(() => parseConfig({ ...validEnv, PORT: "abc" })).toThrow(/PORT/);
+  });
+
+  it("fails when DATABASE_URL is not Postgres URL", () => {
+    expect(() =>
+      parseConfig({ ...validEnv, DATABASE_URL: "mysql://localhost/curador" }),
+    ).toThrow(/DATABASE_URL/);
+  });
+});
