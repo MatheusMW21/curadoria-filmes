@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 
-describe("health check", () => {
-  it("returns 200 when the database check succeeds", async () => {
+describe("GET /health (FR-00)", () => {
+  it("returns 200 when the database check succeeds [AC6]", async () => {
     const app = createApp({ checkDatabase: () => Promise.resolve() });
 
     const res = await app.request("/health");
@@ -11,7 +11,7 @@ describe("health check", () => {
     expect(await res.json()).toEqual({ status: "ok" });
   });
 
-  it("returns 503 when database check fails", async () => {
+  it("returns 503 when the database check fails [AC6]", async () => {
     const app = createApp({
       checkDatabase: () => Promise.reject(new Error("connection refused")),
     });

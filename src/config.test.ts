@@ -6,7 +6,7 @@ const validEnv = {
   PORT: "8080",
 };
 
-describe("config", () => {
+describe("config (FR-00)", () => {
   it("returns a typed config for valid variables", () => {
     expect(parseConfig(validEnv)).toEqual({
       DATABASE_URL: "postgresql://curador:curador@localhost:5432/curador",
@@ -22,15 +22,15 @@ describe("config", () => {
     expect(config.PORT).toBe(3000);
   });
 
-  it("fails and names the variable when DATABASE_URL is missing", () => {
+  it("fails and names the variable when DATABASE_URL is missing [AC2]", () => {
     expect(() => parseConfig({ PORT: "8080" })).toThrow(/DATABASE_URL/);
   });
 
-  it("fails and names the variable when PORT is not a number", () => {
+  it("fails and names the variable when PORT is not a number [AC2]", () => {
     expect(() => parseConfig({ ...validEnv, PORT: "abc" })).toThrow(/PORT/);
   });
 
-  it("fails when DATABASE_URL is not Postgres URL", () => {
+  it("fails when DATABASE_URL is not a Postgres URL [AC2]", () => {
     expect(() =>
       parseConfig({ ...validEnv, DATABASE_URL: "mysql://localhost/curador" }),
     ).toThrow(/DATABASE_URL/);

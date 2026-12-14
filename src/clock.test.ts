@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fixedClock, systemClock } from "./clock.js";
 
-describe("FR-00 clock", () => {
-  it("AC3: a fixed clock always returns the same time", () => {
+describe("clock (FR-00)", () => {
+  it("a fixed clock always returns the same time [AC3]", () => {
     const clock = fixedClock(new Date("2026-01-15T12:00:00Z"));
 
     expect(clock.now()).toEqual(new Date("2026-01-15T12:00:00Z"));

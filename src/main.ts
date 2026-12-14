@@ -5,6 +5,7 @@ import { parseConfig } from "./config.js";
 const config = parseConfig(process.env);
 
 const app = createApp({
+  // Placeholder: always healthy until Prisma is added in step 7.
   checkDatabase: () => Promise.resolve(),
 });
 
