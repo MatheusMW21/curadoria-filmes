@@ -1,25 +1,17 @@
 {
-    "compilerOptions": {
-        "target": "ES2023",
-        "lib": [
-            "ES2023"
-        ],
-        "module": "nodenext",
-        "types": [
-            "node"
-        ],
-        "strict": true,
-        "noUncheckedIndexedAccess": true,
-        "noImplicitOverride": true,
-        "noFallthroughCasesInSwitch": true,
-        "verbatimModuleSyntax": true,
-        "isolatedModules": true,
-        "skipLibCheck": true,
-        "noEmit": true
-    },
-    "include": [
-        "src",
-        "test",
-        "*.ts"
-    ]
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "test", "*.ts"]
 }
