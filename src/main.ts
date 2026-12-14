@@ -1,5 +1,13 @@
+import { serve } from "@hono/node-server";
+import { createApp } from "./api/app.js";
 import { parseConfig } from "./config.js";
 
 const config = parseConfig(process.env);
 
-console.log(`Curador starting on port ${String(config.PORT)}`);
+const app = createApp({
+  checkDatabase: () => Promise.resolve(),
+});
+
+serve({ fetch: app.fetch, port: config.PORT }, (info) => {
+  console.log(`Curador listening on http://localhost:${String(info.port)}`);
+});
