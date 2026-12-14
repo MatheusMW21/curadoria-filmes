@@ -681,7 +681,8 @@ curador/
  
 Rules:
 - No automated test calls a real API.
-- Every acceptance criterion has at least one test. When it makes sense, the `describe` references the requirement: `describe("FR-02 catalog")` with `it("AC2: skip starts at the given position")`.
+- Every acceptance criterion has at least one test. Test names describe the behavior first, so they make sense without reading this spec. The requirement ID goes at the end as a tag: `describe("catalog (FR-02)")` with `it("starts at the given position when skip is set [AC2]")`. Tests that don't map to a criterion have no tag.
+- Never renumber acceptance criteria, because tests point to them. If a criterion is removed, mark it as removed and keep its number.
 - Evaluation metrics are tested with examples calculated by hand (e.g. an nDCG@3 computed on paper).
  
 ## 14. Phases
