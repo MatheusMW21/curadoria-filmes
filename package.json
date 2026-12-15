@@ -15,7 +15,8 @@
     "test:int": "vitest run --project int",
     "postinstall": "prisma generate",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:int"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
