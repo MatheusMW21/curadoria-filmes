@@ -1,4 +1,4 @@
-# SPEC: Curador
+# SPEC: HAL
  
 A Stremio addon that shows personalized movie catalogs on the home screen, based on the user's watch history and ratings.
  
@@ -117,7 +117,7 @@ A single Node.js process with two roles: serving the addon and running scheduled
  
 Stremio consumes the addon through HTTP GET requests. Every response is JSON and needs **open CORS** (`Access-Control-Allow-Origin: *`), because the Stremio web client makes requests from the browser.
  
-**Per-user configuration in the URL.** Stremio has no concept of login for addons. Configuration is embedded in the first path segment: `https://host/{config}/manifest.json`. In Curador, `{config}` is an **opaque token** that identifies the user in the database. Never put Trakt tokens or personal data in the URL, because it can be shared or appear in logs.
+**Per-user configuration in the URL.** Stremio has no concept of login for addons. Configuration is embedded in the first path segment: `https://host/{config}/manifest.json`. In HAL, `{config}` is an **opaque token** that identifies the user in the database. Never put Trakt tokens or personal data in the URL, because it can be shared or appear in logs.
  
 **Routes to implement:**
  
@@ -132,17 +132,17 @@ Stremio consumes the addon through HTTP GET requests. Every response is JSON and
  
 ```json
 {
-  "id": "dev.matheuspinheiro.curador",
+  "id": "dev.matheuspinheiro.hal",
   "version": "0.1.0",
-  "name": "Curador",
+  "name": "HAL",
   "description": "Personal movie curation based on your history.",
   "resources": ["catalog"],
   "types": ["movie"],
   "idPrefixes": ["tt"],
   "catalogs": [
-    { "type": "movie", "id": "curador-for-you", "name": "For you", "extra": [{ "name": "skip" }] },
-    { "type": "movie", "id": "curador-because-you-watched", "name": "Because you watched ..." },
-    { "type": "movie", "id": "curador-col-godard", "name": "Godard: where to start (6/14)" }
+    { "type": "movie", "id": "hal-for-you", "name": "For you", "extra": [{ "name": "skip" }] },
+    { "type": "movie", "id": "hal-because-you-watched", "name": "Because you watched ..." },
+    { "type": "movie", "id": "hal-col-godard", "name": "Godard: where to start (6/14)" }
   ],
   "behaviorHints": { "configurable": true }
 }
@@ -318,7 +318,7 @@ Design notes:
 | `letterboxd_rss` | watched / rated / liked | `{itemGuid}:{kind}` (one item can produce several events) |
 | `letterboxd_csv` | rated, watched, watchlisted, liked | `{kind}:{imdbId}` |
 | `letterboxd_csv` | watched (diary entry) | To decide in phase 2a. A diary row is one viewing, and the same movie can be logged twice on the same day. |
-- Collections reuse the `recommendations` table: each collection is a catalog with `catalog_id = curador-col-{collectionId}`, and `strategy` records the ordering used (e.g. `collection:weighted-rating@1`). There is no separate collections table, because the definitions live in the config file. The `reason` column holds the short text shown in `description` (e.g. "Weighted rating 8.1 from 12,400 votes").
+- Collections reuse the `recommendations` table: each collection is a catalog with `catalog_id = hal-col-{collectionId}`, and `strategy` records the ordering used (e.g. `collection:weighted-rating@1`). There is no separate collections table, because the definitions live in the config file. The `reason` column holds the short text shown in `description` (e.g. "Weighted rating 8.1 from 12,400 votes").
  
 ## 8. Recommendation engine
  
@@ -382,10 +382,10 @@ Use **MMR (Maximal Marginal Relevance)**: at each position, pick the candidate t
  
 | Catalog | Rule |
 | --- | --- |
-| `curador-for-you` | Best strategy according to the evaluation, with MMR. Up to 100 items. |
-| `curador-because-you-watched` | Anchored on the highest rated movie of the last 30 days. The catalog name includes its title. Up to 30 items. |
-| `curador-directors` | Unwatched movies by the 5 directors with the highest weight in the profile. Phase 5. |
-| `curador-hidden-gems` | High rating and low popularity. Phase 5. |
+| `hal-for-you` | Best strategy according to the evaluation, with MMR. Up to 100 items. |
+| `hal-because-you-watched` | Anchored on the highest rated movie of the last 30 days. The catalog name includes its title. Up to 30 items. |
+| `hal-directors` | Unwatched movies by the 5 directors with the highest weight in the profile. Phase 5. |
+| `hal-hidden-gems` | High rating and low popularity. Phase 5. |
  
 The dynamic name ("Because you watched Taxi Driver") requires building the manifest from the user's state. Check in the documentation how often Stremio reloads the manifest before relying on this.
  
@@ -516,7 +516,7 @@ The addon returns the manifest for a valid user.
  
 ### FR-02: Catalog
 The addon returns the materialized items of a catalog.
-- **AC1.** Given a user with recommendations for `curador-for-you`, when `GET /{token}/catalog/movie/curador-for-you.json`, then it returns `metas` ordered by `position`, each with `id`, `type`, `name` and `poster`.
+- **AC1.** Given a user with recommendations for `hal-for-you`, when `GET /{token}/catalog/movie/hal-for-you.json`, then it returns `metas` ordered by `position`, each with `id`, `type`, `name` and `poster`.
 - **AC2.** Positions start at 0. Given `skip=20` in the extra segment, then items start at position 20 (the 21st item).
 - **AC3.** Given an unknown `catalogId`, then it returns 200 with empty `metas`. (Confirm the expected behavior in the Stremio documentation.)
 - **AC4.** Given a user with no generated recommendations, then it returns empty `metas`, without an error.
@@ -569,7 +569,7 @@ The addon returns the materialized items of a catalog.
 - **AC2.** Metrics are computed by pure functions with unit tests on examples calculated by hand.
  
 ### FR-12: Cold start
-- **AC1.** Given fewer than `coldStartThreshold` events, then `curador-for-you` uses `popularity@1` and the `reason` says the curation will improve as the history grows.
+- **AC1.** Given fewer than `coldStartThreshold` events, then `hal-for-you` uses `popularity@1` and the `reason` says the curation will improve as the history grows.
  
 ### FR-13: Letterboxd export import
 - **AC1.** Given a valid export `.zip`, when I import it, then diary, ratings, watched, watchlist and likes become events with `source = letterboxd_csv`.
@@ -615,7 +615,7 @@ The recommendation engine receives a single view of the history, not the raw eve
 - **AC4.** The weighted rating is a pure function with unit tests, including a collection where every movie has few votes.
  
 ### FR-19: Collection catalogs on the home screen
-- **AC1.** Given active collections, then the manifest includes one catalog per active collection, with id `curador-col-{collectionId}`, after the recommendation catalogs and in config order.
+- **AC1.** Given active collections, then the manifest includes one catalog per active collection, with id `hal-col-{collectionId}`, after the recommendation catalogs and in config order.
 - **AC2.** Inactive collections don't appear in the manifest.
 - **AC3.** Given `watched: "hide"`, then watched movies don't appear in the catalog; given `watched: "end"`, they appear after all unwatched movies, in the same weighted order.
 - **AC4.** The catalog name includes the progress as `(watched/total)`.
@@ -640,7 +640,7 @@ The recommendation engine receives a single view of the history, not the raw eve
 A single package. Tests live next to the code (`*.test.ts`); integration tests use the `*.int.test.ts` suffix.
  
 ```
-curador/
+curadoria-filmes/
 ├── CLAUDE.md
 ├── SPEC.md
 ├── docs/adr/                     # architecture decisions (0001-*.md)
@@ -717,7 +717,7 @@ Suggested order: Letterboxd first (it's the source with the most ratings and nee
 - **Done when:** my active collections show on the Stremio home screen in acclaimed order, and logging a movie on Letterboxd updates them.
  
 ### Phase 4: First curation (FR-06, FR-07, FR-09, FR-10, FR-12)
-- Candidate generation, baselines, `content-based@1`, materialization, the `curador-for-you` catalog with real data.
+- Candidate generation, baselines, `content-based@1`, materialization, the `hal-for-you` catalog with real data.
 - **Concepts:** recommendation pipeline (candidates, filtering, ranking), content-based filtering, TF-IDF, time decay, cold start, explainability.
 - **Done when:** the home screen shows my recommendations, with reasons.
  
@@ -729,7 +729,7 @@ Suggested order: Letterboxd first (it's the source with the most ratings and nee
 ### Phase 6: Embeddings
 - Generate movie embeddings, store them in pgvector, `embedding@1`, `hybrid@1`, compare in the evaluation.
 - **Concepts:** text embeddings, cosine similarity, vector indexes (HNSW), choosing and running a local model, combining signals.
-- **Done when:** there is an ADR justifying which strategy powers `curador-for-you`, with numbers.
+- **Done when:** there is an ADR justifying which strategy powers `hal-for-you`, with numbers.
  
 ### Phase 7: Feedback
 - Record what was shown and what was watched afterwards. Penalize items that are repeatedly ignored.
