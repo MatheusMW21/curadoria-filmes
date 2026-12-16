@@ -223,6 +223,7 @@ Source of metadata and candidates.
 - Files ignored: `reviews.csv` (every row is also in `diary.csv`), `comments.csv`, `likes/lists.csv`, `likes/reviews.csv` and the `deleted/` and `orphaned/` folders. **`profile.csv` contains personal data (name, email) and is never read.**
 - Dates are ISO (`YYYY-MM-DD`). Ratings go from 0.5 to 5 in half steps.
 - **Two kinds of `Letterboxd URI`.** All URIs are short links (`https://boxd.it/...`). In `ratings`, `watched`, `watchlist` and `likes/films` the link points to the **film**, and the same film has the same URI in all of them. In `diary` (and `reviews`) the link points to the **diary entry**: each viewing has its own URI, even for the same film. So the film URI is the key for matching (`letterboxd_film_matches`), and the entry URI identifies a viewing (`source_ref`). A diary row finds its film URI by name + year in the film-level files of the same export.
+- **Diary first, `watched.csv` second.** Every film with a diary entry also appears in `watched.csv`. The diary entry is the more precise record of that viewing (it has the watched date), so `watched.csv` only creates `watched` events for films with no diary entry.
 - **The CSVs have no IMDb or TMDB ID**, only name, year and a Letterboxd link. Each movie must be matched through TMDB `GET /search/movie` and then mapped to its IMDb ID. This matching is a real data quality problem (translated titles, remakes with the same name, years off by one) and must be handled carefully (FR-13).
 - Used for the initial load and whenever I want to reprocess everything.
  
@@ -328,7 +329,7 @@ Design notes:
 | `trakt` | rated | `rated:{imdbId}` (one current rating per movie; a new rating updates the row) |
 | `trakt` | watchlisted | `watchlisted:{imdbId}` |
 | `letterboxd_rss` | watched / rated / liked | `{itemGuid}:{kind}` (one item can produce several events) |
-| `letterboxd_csv` | rated (`ratings.csv`), watched (`watched.csv`), watchlisted, liked | `{kind}:{imdbId}` |
+| `letterboxd_csv` | rated (`ratings.csv`), watched (`watched.csv`), watchlisted, liked | `{kind}:{filmUri}` (the film URI is known before TMDB matching, and stays the same if a film is matched again to another IMDb ID) |
 | `letterboxd_csv` | watched (diary entry) | `diary:{entryUri}` (the entry URI is unique per viewing and stays the same across exports) |
 | `letterboxd_csv` | rated (diary entry with a rating) | `diary:{entryUri}:rated` (the rating given at that viewing, dated on the watched date) |
 - Collections reuse the `recommendations` table: each collection is a catalog with `catalog_id = hal-col-{collectionId}`, and `strategy` records the ordering used (e.g. `collection:weighted-rating@1`). There is no separate collections table, because the definitions live in the config file. The `reason` column holds the short text shown in `description` (e.g. "Weighted rating 8.1 from 12,400 votes").
