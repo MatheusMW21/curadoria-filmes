@@ -717,7 +717,7 @@ Each phase ends with something working end to end. The agent should present the 
  
 ### Phase 2: Real data (FR-03, FR-05, FR-13, FR-14, FR-15, FR-04)
 Suggested order: Letterboxd first (it's the source with the most ratings and needs no OAuth), then Trakt.
-- 2a. Letterboxd CSV import with TMDB matching and a report.
+- 2a. Letterboxd CSV import with TMDB matching and a report. Until the configure page exists (FR-03), the import runs as a dev command, `npm run import:letterboxd -- <path-to-zip>`, into a single local user created on the first run. The configure page upload (FR-03 AC6) reuses the same import code.
 - 2b. Letterboxd RSS sync.
 - 2c. Metadata enrichment through TMDB.
 - 2d. Trakt device flow and incremental sync.
