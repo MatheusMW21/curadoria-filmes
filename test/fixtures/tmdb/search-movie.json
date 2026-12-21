@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/4jdduww9j5RyzO4ITRcuBFhqNN1.jpg",
+      "genre_ids": [18],
+      "id": 965150,
+      "title": "Aftersun",
+      "original_language": "en",
+      "original_title": "Aftersun",
+      "overview": "Sophie reflects on the shared joy and private melancholy of a holiday she took with her father twenty years earlier. Memories fill the gaps between camcorder footages as she tries to reconcile the father she knew with the troubled man she didn't.",
+      "popularity": 10.0424,
+      "poster_path": "/evKz85EKouVbIr51zy5fOtpNRPg.jpg",
+      "release_date": "2022-10-21",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.653,
+      "vote_count": 2107
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/2KTCcvS7LkDh67KY7OvylhADM8V.jpg",
+      "genre_ids": [18, 53],
+      "id": 969829,
+      "title": "Aftersun",
+      "original_language": "ca",
+      "original_title": "Aftersun",
+      "overview": "Summertime. In a camping, three little girls listen to an old mysterious story about a missing kid. They start to investigate.",
+      "popularity": 0.5612,
+      "poster_path": "/6zoDf55fbzR0pBRcFoTaY94RG14.jpg",
+      "release_date": "2022-05-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 2.0,
+      "vote_count": 1
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 2
+}

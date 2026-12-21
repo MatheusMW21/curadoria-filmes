@@ -7,8 +7,32 @@ const findResponseSchema = z.object({
   movie_results: z.array(z.object({ id: z.number().int() })),
 });
 
+const searchResponseSchema = z.object({
+  results: z.array(
+    z.object({
+      id: z.number().int(),
+      title: z.string(),
+      original_title: z.string(),
+      release_date: z.string().optional(), // missing or "" for unreleased films
+      vote_count: z.number().int(),
+    }),
+  ),
+});
+
+export interface TmdbSearchResult {
+  tmdbId: number;
+  title: string;
+  originalTitle: string;
+  year: number | null;
+  voteCount: number;
+}
+
 export interface TmdbClient {
   findMovieIdByImdbId: (imdbId: string) => Promise<number | null>;
+  searchMovies: (
+    query: string,
+    year: number | null,
+  ) => Promise<TmdbSearchResult[]>;
 }
 
 export function createTmdbClient(token: string): TmdbClient {
@@ -32,6 +56,20 @@ export function createTmdbClient(token: string): TmdbClient {
         ),
       );
       return body.movie_results[0]?.id ?? null;
+    },
+    async searchMovies(query, year) {
+      const params = new URLSearchParams({ query });
+      if (year !== null) params.set("primary_release_year", String(year));
+      const body = searchResponseSchema.parse(
+        await get(`/search/movie?${params.toString()}`),
+      );
+      return body.results.map((r) => ({
+        tmdbId: r.id,
+        title: r.title,
+        originalTitle: r.original_title,
+        year: r.release_date ? Number(r.release_date.slice(0, 4)) : null,
+        voteCount: r.vote_count,
+      }));
     },
   };
 }

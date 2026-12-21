@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import fixture from "../../../test/fixtures/tmdb/find-by-imdb-id.json" with { type: "json" };
 import { server } from "../../../test/setup/msw.js";
 import { createTmdbClient } from "./client.js";
+import searchFixture from "../../../test/fixtures/tmdb/search-movie.json" with { type: "json" };
 
+const SEARCH_URL = "https://api.themoviedb.org/3/search/movie";
 const FIND_URL = "https://api.themoviedb.org/3/find/:imdbId";
 
 describe("TMDB client (FR-00)", () => {
@@ -52,5 +54,61 @@ describe("TMDB client (FR-00)", () => {
     await expect(tmdb.findMovieIdByImdbId("tt0075314")).rejects.toThrow(
       "fetch failed",
     );
+  });
+
+  it("searches movies by name and primary release year, using a recorded fixture", async () => {
+    server.use(
+      http.get(SEARCH_URL, ({ request }) => {
+        const url = new URL(request.url);
+        if (
+          url.searchParams.get("query") !== "Aftersun" ||
+          url.searchParams.get("primary_release_year") !== "2022"
+        ) {
+          return HttpResponse.json({}, { status: 400 });
+        }
+        return HttpResponse.json(searchFixture);
+      }),
+    );
+    const tmdb = createTmdbClient("test-token");
+
+    const results = await tmdb.searchMovies("Aftersun", 2022);
+
+    expect(results).toEqual([
+      {
+        tmdbId: 965150,
+        title: "Aftersun",
+        originalTitle: "Aftersun",
+        year: 2022,
+        voteCount: 2107,
+      },
+      {
+        tmdbId: 969829,
+        title: "Aftersun",
+        originalTitle: "Aftersun",
+        year: 2022,
+        voteCount: 1,
+      },
+    ]);
+  });
+
+  it("returns a null year when the release date is empty", async () => {
+    server.use(
+      http.get(SEARCH_URL, () =>
+        HttpResponse.json({
+          results: [
+            {
+              id: 1,
+              title: "X",
+              original_title: "X",
+              release_date: "",
+              vote_count: 0,
+            },
+          ],
+        }),
+      ),
+    );
+    const tmdb = createTmdbClient("test-token");
+
+    expect((await tmdb.searchMovies("X", null))[0]?.year).toBeNull();
   });
 });
