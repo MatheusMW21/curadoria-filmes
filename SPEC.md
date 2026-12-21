@@ -194,7 +194,8 @@ Source of metadata and candidates.
   - `GET /movie/{id}?append_to_response=credits,keywords,external_ids`: full metadata in one call.
   - `GET /movie/{id}/recommendations` and `/similar`: candidate sources.
   - `GET /discover/movie`: candidates by genre, decade, director, minimum rating.
-  - `GET /search/movie?query={name}&year={year}`: matching Letterboxd CSV rows (section 6.4).
+  - `GET /search/movie?query={name}&primary_release_year={year}`: matching Letterboxd CSV rows (section 6.4). `primary_release_year`, not `year`: `year` matches any release date, re-releases included, while Letterboxd's year is TMDB's primary release year.
+  - `GET /movie/{id}/external_ids`: the IMDb ID of a film matched by search, so the import can create its `movies` row before enrichment.
   - `GET /person/{id}/movie_credits`: a person's filmography, for director collections (filter `crew` by `job = "Director"`).
   - `GET /discover/movie?with_companies={id}` and `?with_keywords={id}`: studio and keyword collections (paginated).
   - `GET /search/person`, `/search/company`, `/search/keyword`: to find the TMDB IDs used in `config/collections.json`.
@@ -281,7 +282,7 @@ movies
   vote_average      numeric null
   vote_count        int null
   popularity        numeric null
-  metadata_fetched_at timestamptz
+  metadata_fetched_at timestamptz null  -- null until enrichment (FR-05); the import creates the row with only ids, titles and year
   embedding         vector(N) null   -- phase 6
  
 movie_genres      (imdb_id, genre)
@@ -552,7 +553,7 @@ The addon returns the materialized items of a catalog.
 - **AC5.** Given a 429 response, then the job waits for `Retry-After` and tries again, up to a retry limit.
  
 ### FR-05: Metadata enrichment
-- **AC1.** Given an IMDb ID without metadata, when the `enrichMetadata` job runs, then the movie is stored with genres, keywords, director, writers and the top 5 cast members.
+- **AC1.** Given an IMDb ID without metadata (`metadata_fetched_at` is null), when the `enrichMetadata` job runs, then the movie is stored with genres, keywords, director, writers and the top 5 cast members.
 - **AC2.** Given a movie with `metadata_fetched_at` less than 30 days ago, then it isn't fetched again.
 - **AC3.** Given an IMDb ID that TMDB can't find, then this is logged and the movie is ignored in recommendations, without crashing the job.
  
@@ -588,7 +589,7 @@ The addon returns the materialized items of a catalog.
 ### FR-13: Letterboxd export import
 - **AC1.** Given a valid export `.zip`, when I import it, then diary, ratings, watched, watchlist and likes become events with `source = letterboxd_csv`.
 - **AC2.** Ratings from 0.5 to 5 are converted to 1 to 10 by multiplying by 2.
-- **AC3.** Each name + year pair is matched against TMDB with a year-filtered search. A single result with matching title and year becomes `matched`. More than one plausible result becomes `ambiguous`, with the candidates stored. No result becomes `not_found`. Also try year ± 1 before giving up.
+- **AC3.** Each film is searched on TMDB by name with `primary_release_year`. A result is *plausible* when its normalized title (case, accents and punctuation ignored) equals the TMDB title or original title, and its primary release year equals the searched year. Exactly one plausible result becomes `matched`. When several are plausible and the most voted has at least 10× the votes of the next (0 votes counts as 1), it becomes `matched`; otherwise `ambiguous`, with the plausible results as candidates. With no plausible result, retry with year − 1, then year + 1. If no year gives a plausible result, the film is `ambiguous` with the results seen as candidates, or `not_found` when TMDB returned nothing. A film with no year is searched once, without a year.
 - **AC4.** The match result is stored in `letterboxd_film_matches`. Re-importing doesn't call TMDB again for films already resolved (same Letterboxd URI).
 - **AC5.** At the end, the import shows a report: total rows, matched, ambiguous and not found, listing the last two groups. Nothing is silently discarded.
 - **AC6.** Re-importing the same file doesn't duplicate events.
