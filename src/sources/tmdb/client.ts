@@ -7,6 +7,10 @@ const findResponseSchema = z.object({
   movie_results: z.array(z.object({ id: z.number().int() })),
 });
 
+const externalIdsSchema = z.object({
+  imdb_id: z.string().nullable(), // TMDB sends null or "" when there is none
+});
+
 const searchResponseSchema = z.object({
   results: z.array(
     z.object({
@@ -19,15 +23,16 @@ const searchResponseSchema = z.object({
   ),
 });
 
-export interface TmdbSearchResult {
+export type TmdbSearchResult = {
   tmdbId: number;
   title: string;
   originalTitle: string;
   year: number | null;
   voteCount: number;
-}
+};
 
 export interface TmdbClient {
+  getImdbId: (tmdb: number) => Promise<string | null>;
   findMovieIdByImdbId: (imdbId: string) => Promise<number | null>;
   searchMovies: (
     query: string,
@@ -70,6 +75,12 @@ export function createTmdbClient(token: string): TmdbClient {
         year: r.release_date ? Number(r.release_date.slice(0, 4)) : null,
         voteCount: r.vote_count,
       }));
+    },
+    async getImdbId(tmdbId) {
+      const body = externalIdsSchema.parse(
+        await get(`/movie/${String(tmdbId)}/external_ids`),
+      );
+      return body.imdb_id === "" ? null : body.imdb_id;
     },
   };
 }

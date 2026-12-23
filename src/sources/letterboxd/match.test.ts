@@ -27,32 +27,29 @@ const aftersun = {
 
 describe("Letterboxd film matching (FR-13)", () => {
   it("matches a single result with the same title and year [AC3]", async () => {
-    const search = fakeSearch({ "2022": [result({ tmdbId: 965150 })] });
+    const movie = result({ tmdbId: 965150 });
+    const search = fakeSearch({ "2022": [movie] });
 
     expect(await matchFilm(aftersun, search)).toEqual({
       status: "matched",
-      tmdbId: 965150,
+      movie,
     });
     expect(search).toHaveBeenCalledWith("Aftersun", 2022);
   });
 
   it("matches on the original title, ignoring case, accents and punctuation", async () => {
     const film = { filmUri: "u", name: "cleo de 5 a 7!", year: 1962 };
-
-    const search = fakeSearch({
-      "1962": [
-        result({
-          tmdbId: 499,
-          title: "Cléo from 5 to 7",
-          originalTitle: "Cléo de 5 à 7",
-          year: 1962,
-        }),
-      ],
+    const movie = result({
+      tmdbId: 499,
+      title: "Cléo from 5 to 7",
+      originalTitle: "Cléo de 5 à 7",
+      year: 1962,
     });
+    const search = fakeSearch({ "1962": [movie] });
 
     expect(await matchFilm(film, search)).toEqual({
       status: "matched",
-      tmdbId: 499,
+      movie,
     });
   });
 
@@ -74,7 +71,7 @@ describe("Letterboxd film matching (FR-13)", () => {
 
     expect(await matchFilm(aftersun, search)).toEqual({
       status: "matched",
-      tmdbId: 965150,
+      movie: film,
     });
   });
 
@@ -99,11 +96,12 @@ describe("Letterboxd film matching (FR-13)", () => {
   });
 
   it("tries the year before and after when the exact year has no match [AC3]", async () => {
-    const search = fakeSearch({ "2023": [result({ tmdbId: 7, year: 2023 })] });
+    const movie = result({ tmdbId: 7, year: 2023 });
+    const search = fakeSearch({ "2023": [movie] });
 
     expect(await matchFilm(aftersun, search)).toEqual({
       status: "matched",
-      tmdbId: 7,
+      movie,
     });
   });
 
@@ -123,11 +121,12 @@ describe("Letterboxd film matching (FR-13)", () => {
 
   it("searches once without a year when the film has no year", async () => {
     const film = { filmUri: "u", name: "Aftersun", year: null };
-    const search = fakeSearch({ null: [result({ tmdbId: 3, year: 2022 })] });
+    const movie = result({ tmdbId: 3, year: 2022 });
+    const search = fakeSearch({ null: [movie] });
 
     expect(await matchFilm(film, search)).toEqual({
       status: "matched",
-      tmdbId: 3,
+      movie,
     });
     expect(search).toHaveBeenCalledTimes(1);
   });

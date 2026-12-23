@@ -6,3 +6,37 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum MatchStatus {
+  matched
+  ambiguous
+  not_found
+  manual
+
+  @@map("match_status")
+}
+
+model Movie {
+  imdbId            String    @id @map("imdb_id")
+  tmdbId            Int       @unique @map("tmdb_id")
+  title             String
+  originalTitle     String    @map("original_title")
+  year              Int?
+  metadataFetchedAt DateTime? @map("metadata_fetched_at") @db.Timestamptz
+
+  letterboxdMatches LetterboxdFilmMatch[]
+
+  @@map("movies")
+}
+
+model LetterboxdFilmMatch {
+  letterboxdUri String      @id @map("letterboxd_uri")
+  name          String
+  year          Int?
+  imdbId        String?     @map("imdb_id")
+  movie         Movie?      @relation(fields: [imdbId], references: [imdbId])
+  status        MatchStatus
+  candidates    Json?
+
+  @@map("letterboxd_film_matches")
+}

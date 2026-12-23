@@ -5,7 +5,7 @@ const MAX_CANDIDATES = 3;
 const DOMINANCE_RATIO = 10;
 
 export type FilmMatch =
-  | { status: "matched"; tmdbId: number }
+  | { status: "matched"; movie: TmdbSearchResult }
   | { status: "ambiguous"; candidates: TmdbSearchResult[] }
   | { status: "not_found" };
 
@@ -28,7 +28,7 @@ export async function matchFilm(
       .sort((a, b) => b.voteCount - a.voteCount);
     const [first, second] = plausible;
     if (first && (!second || dominates(first, second))) {
-      return { status: "matched", tmdbId: first.tmdbId };
+      return { status: "matched", movie: first };
     }
     if (first) {
       return { status: "ambiguous", candidates: plausible };

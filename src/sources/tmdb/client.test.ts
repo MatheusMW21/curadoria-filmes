@@ -4,9 +4,11 @@ import fixture from "../../../test/fixtures/tmdb/find-by-imdb-id.json" with { ty
 import { server } from "../../../test/setup/msw.js";
 import { createTmdbClient } from "./client.js";
 import searchFixture from "../../../test/fixtures/tmdb/search-movie.json" with { type: "json" };
+import externalIdsFixture from "../../../test/fixtures/tmdb/external-ids.json" with { type: "json" };
 
 const SEARCH_URL = "https://api.themoviedb.org/3/search/movie";
 const FIND_URL = "https://api.themoviedb.org/3/find/:imdbId";
+const EXTERNAL_IDS_URL = "https://api.themoviedb.org/3/movie/:id/external_ids";
 
 describe("TMDB client (FR-00)", () => {
   it("returns the TMDB id for an IMDB id, using a recorded fixture [AC4]", async () => {
@@ -111,4 +113,32 @@ describe("TMDB client (FR-00)", () => {
 
     expect((await tmdb.searchMovies("X", null))[0]?.year).toBeNull();
   });
+
+  it("returns the IMDb id of a TMDB movie, using a recorded fixture", async () => {
+    server.use(
+      http.get(EXTERNAL_IDS_URL, ({ params }) =>
+        params.id === "965150"
+          ? HttpResponse.json(externalIdsFixture)
+          : HttpResponse.json({}, { status: 404 }),
+      ),
+    );
+    const tmdb = createTmdbClient("test-token");
+
+    expect(await tmdb.getImdbId(965150)).toBe(externalIdsFixture.imdb_id);
+  });
+
+  it.each([null, ""])(
+    "returns null when the movie has no IMDb id (%j)",
+    async (imdbId) => {
+      server.use(
+        http.get(EXTERNAL_IDS_URL, () =>
+          HttpResponse.json({ id: 1, imdb_id: imdbId }),
+        ),
+      );
+
+      const tmdb = createTmdbClient("test-token");
+
+      expect(await tmdb.getImdbId(1)).toBeNull();
+    },
+  );
 });
