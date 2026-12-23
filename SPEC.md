@@ -318,6 +318,7 @@ recommendation_feedback       -- phase 7
  
 Design notes:
 - `user_movie_events` is an event log, not state. The "current taste" is derived from it. This allows reprocessing with another strategy and evaluating with a time-based split.
+- Exception: `letterboxd_csv` events are a snapshot of the latest export, not a log. The export is a full copy of the account with no record of removals, so each import replaces them (FR-13 AC6). The `source_ref` unique constraint still guards against duplicates within an import.
 - The same movie can arrive from several sources (watched on Stremio, scrobbled to Trakt and logged on Letterboxd). The log keeps everything; unification happens on read (FR-15), not on write.
 - `recommendations` is materialized: the job replaces a catalog's whole set in one transaction.
 - `letterboxd_film_matches` is keyed by the Letterboxd film URI, not by name + year, because the year can be missing and two films can share a name and year. Diary rows link to the diary entry, not the film, so they get their film URI by name + year from the film-level files of the same export (section 6.4).
@@ -592,7 +593,7 @@ The addon returns the materialized items of a catalog.
 - **AC3.** Each film is searched on TMDB by name with `primary_release_year`. A result is *plausible* when its normalized title (case, accents and punctuation ignored) equals the TMDB title or original title, and its primary release year equals the searched year. Exactly one plausible result becomes `matched`. When several are plausible and the most voted has at least 10× the votes of the next (0 votes counts as 1), it becomes `matched`; otherwise `ambiguous`, with the plausible results as candidates. With no plausible result, retry with year − 1, then year + 1. If no year gives a plausible result, the film is `ambiguous` with the results seen as candidates, or `not_found` when TMDB returned nothing. A film with no year is searched once, without a year.
 - **AC4.** The match result is stored in `letterboxd_film_matches`. Re-importing doesn't call TMDB again for films already resolved (same Letterboxd URI).
 - **AC5.** At the end, the import shows a report: total rows, matched, ambiguous and not found, listing the last two groups. Nothing is silently discarded.
-- **AC6.** Re-importing the same file doesn't duplicate events.
+- **AC6.** Re-importing replaces the user's `letterboxd_csv` events with those from the new export, in a single transaction. Importing the same file twice gives the same events. A changed rating replaces the old one, and items removed on Letterboxd disappear. Events from other sources are not touched. Events of films that aren't matched are not saved; they appear in the report (AC5) and are saved by a later import once the film is resolved.
 - **AC7.** A file with unexpected columns fails with a message naming the file and the column, without importing anything halfway.
 - **AC8.** Given a diary entry with a rating, then it becomes a `watched` event and a `rated` event, both dated on the watched date, with `is_rewatch` from the `Rewatch` column. This keeps the rating history for the time-based evaluation; `ratings.csv` still provides the current rating.
 - **AC9.** Given a diary row whose name + year is not in any film-level file of the same export, then it appears in the report as not found.
