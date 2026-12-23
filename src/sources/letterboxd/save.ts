@@ -45,6 +45,6 @@ export async function replaceLetterboxdEvents(
     }),
     prisma.userMovieEvent.createMany({ data: rows }),
   ]);
-  
+
   return created.count;
 }

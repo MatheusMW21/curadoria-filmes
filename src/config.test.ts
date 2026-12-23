@@ -4,7 +4,7 @@ import { parseConfig } from "./config.js";
 const validEnv = {
   DATABASE_URL: "postgresql://curador:curador@localhost:5432/curador",
   PORT: "8080",
-  TMDB_READ_API_TOKEN: "token"
+  TMDB_READ_API_TOKEN: "token",
 };
 
 describe("config (FR-00)", () => {

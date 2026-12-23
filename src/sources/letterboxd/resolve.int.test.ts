@@ -1,7 +1,7 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startDatabase } from "../../../test/setup/db.js";
 import type { PrismaClient } from "../../generated/prisma/client.js";
-import type { TmdbClient, TmdbSearchResult } from "../tmdb/client.js";
+import type { TmdbSearchResult } from "../tmdb/client.js";
 import { resolveFilms } from "./resolve.js";
 import { fakeTmdb } from "../../../test/setup/fake-tmdb.js";
 
