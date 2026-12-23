@@ -5,7 +5,7 @@ export async function replaceLetterboxdEvents(
   prisma: PrismaClient,
   userId: string,
   events: LetterboxdEvent[],
-): Promise<void> {
+): Promise<number> {
   const matches = await prisma.letterboxdFilmMatch.findMany({
     where: {
       letterboxdUri: { in: [...new Set(events.map((e) => e.filmUri))] },
@@ -38,4 +38,13 @@ export async function replaceLetterboxdEvents(
     }),
     prisma.userMovieEvent.createMany({ data: rows }),
   ]);
+
+  const [, created] = await prisma.$transaction([
+    prisma.userMovieEvent.deleteMany({
+      where: { userId, source: "letterboxd_csv" },
+    }),
+    prisma.userMovieEvent.createMany({ data: rows }),
+  ]);
+  
+  return created.count;
 }
