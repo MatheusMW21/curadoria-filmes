@@ -25,6 +25,7 @@ model Movie {
   metadataFetchedAt DateTime? @map("metadata_fetched_at") @db.Timestamptz
 
   letterboxdMatches LetterboxdFilmMatch[]
+  events            UserMovieEvent[]
 
   @@map("movies")
 }
@@ -39,4 +40,48 @@ model LetterboxdFilmMatch {
   candidates    Json?
 
   @@map("letterboxd_film_matches")
+}
+
+enum EventKind {
+  watched
+  rated
+  watchlisted
+  liked
+
+  @@map("event_kind")
+}
+
+enum EventSource {
+  trakt
+  letterboxd_csv
+  letterboxd_rss
+
+  @@map("event_source")
+}
+
+model User {
+  id         String   @id @default(uuid()) @db.Uuid
+  addonToken String   @unique @map("addon_token")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  events UserMovieEvent[]
+
+  @@map("users")
+}
+
+model UserMovieEvent {
+  id         BigInt      @id @default(autoincrement())
+  userId     String      @map("user_id") @db.Uuid
+  user       User        @relation(fields: [userId], references: [id])
+  imdbId     String      @map("imdb_id")
+  movie      Movie       @relation(fields: [imdbId], references: [imdbId])
+  kind       EventKind
+  rating     Int?
+  isRewatch  Boolean     @default(false) @map("is_rewatch")
+  occurredAt DateTime    @map("occurred_at") @db.Timestamptz
+  source     EventSource
+  sourceRef  String      @map("source_ref")
+
+  @@unique([userId, source, sourceRef])
+  @@map("user_movie_events")
 }
