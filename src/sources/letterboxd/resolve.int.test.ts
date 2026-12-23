@@ -3,6 +3,7 @@ import { startDatabase } from "../../../test/setup/db.js";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { TmdbClient, TmdbSearchResult } from "../tmdb/client.js";
 import { resolveFilms } from "./resolve.js";
+import { fakeTmdb } from "../../../test/setup/fake-tmdb.js";
 
 const aftersun = {
   filmUri: "https://boxd.it/film1",
@@ -22,21 +23,6 @@ const aftersunResult: TmdbSearchResult = {
   year: 2022,
   voteCount: 2107,
 };
-
-function fakeTmdb(
-  results: Record<string, TmdbSearchResult[]>,
-  imdbIds: Record<number, string>,
-) {
-  return {
-    findMovieIdByImdbId: () => Promise.reject(new Error("not used")),
-    searchMovies: vi.fn((query: string) =>
-      Promise.resolve(results[query] ?? []),
-    ),
-    getImdbId: vi.fn((tmdbId: number) =>
-      Promise.resolve(imdbIds[tmdbId] ?? null),
-    ),
-  } satisfies TmdbClient;
-}
 
 describe("Letterboxd film resolution (FR-13)", () => {
   let prisma: PrismaClient;
