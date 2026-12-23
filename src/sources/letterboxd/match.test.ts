@@ -86,6 +86,18 @@ describe("Letterboxd film matching (FR-13)", () => {
     });
   });
 
+  it("looks at the year before and after when the exact year only has weak namesakes [AC3]", async () => {
+    const shortA = result({ tmdbId: 1, voteCount: 2 });
+    const shortB = result({ tmdbId: 2, voteCount: 1 });
+    const film = result({ tmdbId: 3, year: 2023, voteCount: 3000 });
+    const search = fakeSearch({ "2022": [shortA, shortB], "2023": [film] });
+
+    expect(await matchFilm(aftersun, search)).toEqual({
+      status: "matched",
+      movie: film,
+    });
+  });
+
   it("is not found when TMDB returns nothing for any year [AC3]", async () => {
     const search = fakeSearch({});
 

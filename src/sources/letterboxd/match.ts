@@ -16,31 +16,43 @@ export async function matchFilm(
   const years =
     film.year === null ? [null] : [film.year, film.year - 1, film.year + 1];
   const seen = new Map<number, TmdbSearchResult>();
+  const plausible: TmdbSearchResult[] = [];
 
+  // Keep collecting across years: weak namesakes in the exact year must not
+  // hide the real film one year away (festival year vs release year).
   for (const year of years) {
     const results = await searchMovies(film.name, year);
     for (const r of results) seen.set(r.tmdbId, r);
-
-    const plausible = results
-      .filter(
+    plausible.push(
+      ...results.filter(
         (r) => (year === null || r.year === year) && titleMatches(film.name, r),
-      )
-      .sort((a, b) => b.voteCount - a.voteCount);
-    const [first, second] = plausible;
-    if (first && (!second || dominates(first, second))) {
-      return { status: "matched", movie: first };
-    }
-    if (first) {
-      return { status: "ambiguous", candidates: plausible };
-    }
+      ),
+    );
+
+    const movie = pickDominant(plausible);
+    if (movie) return { status: "matched", movie };
   }
 
+  if (plausible.length > 0) {
+    return { status: "ambiguous", candidates: byVotes(plausible) };
+  }
   return seen.size > 0
     ? {
         status: "ambiguous",
         candidates: [...seen.values()].slice(0, MAX_CANDIDATES),
       }
     : { status: "not_found" };
+}
+
+// The most voted result, if it's the only one or clearly ahead of the next.
+function pickDominant(plausible: TmdbSearchResult[]): TmdbSearchResult | null {
+  const [first, second] = byVotes(plausible);
+  if (!first) return null;
+  return !second || dominates(first, second) ? first : null;
+}
+
+function byVotes(results: TmdbSearchResult[]): TmdbSearchResult[] {
+  return [...results].sort((a, b) => b.voteCount - a.voteCount);
 }
 
 // A famous film and an obscure short often share title and year; take the
